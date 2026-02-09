@@ -12,7 +12,7 @@ terraform {
   required_providers {
     tfe = {
       source  = "hashicorp/tfe"
-      version = "0.73.0"
+      version = ">= 0.73.0"
     }
   }
 }
@@ -187,6 +187,3 @@ resource "tfe_variable" "gcp_project_id" {
   category     = "terraform"
   description  = "GCP project ID"
 }
-
-# Note: Sensitive variables (AWS credentials, GCP credentials) are NOT managed here
-# Use the update-credentials.py script or set them manually in the UI

@@ -16,12 +16,12 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "6.31.0"
+      version = ">= 6.31.0"
     }
 
     google = {
       source  = "hashicorp/google"
-      version = "7.18.0"
+      version = ">= 7.18.0"
     }
   }
 }
@@ -52,17 +52,17 @@ locals {
 
 module "aws_vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "6.6.0"
+  version = ">= 6.6.0"
 }
 
 module "aws_security_group" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "5.0.0"
+  version = ">= 5.0.0"
 }
 
 module "aws_compute" {
   source  = "terraform-aws-modules/ec2-instance/aws"
-  version = "6.2.0"
+  version = ">= 6.2.0"
 
   for_each = { for i in range(var.aws_instance_count) : i => i }
 
@@ -96,7 +96,7 @@ data "aws_ami" "amazon_linux_2023" {
 
 module "gcp_vpc" {
   source  = "terraform-google-modules/network/google"
-  version = "~> 9.0"
+  version = ">= 15.2.0"
 
   count = var.enable_multi_cloud ? 1 : 0
 
@@ -132,7 +132,8 @@ resource "google_compute_instance_template" "default" {
 
 module "gcp_compute" {
   source  = "terraform-google-modules/vm/google//modules/compute_instance"
-  version = "~> 11.0"
+  version = ">= 14.3.1"
+  project_id = var.gcp_project_id
 
   count = var.enable_multi_cloud ? var.gcp_instance_count : 0
 
