@@ -98,8 +98,6 @@ module "gcp_vpc" {
   source  = "terraform-google-modules/network/google"
   version = ">= 15.2.0"
 
-  count = var.enable_multi_cloud ? 1 : 0
-
   project_id   = var.gcp_project_id
   network_name = "${local.name_prefix}-vpc"
 
@@ -111,8 +109,6 @@ module "gcp_vpc" {
 }
 
 resource "google_compute_instance_template" "default" {
-  count = var.enable_multi_cloud ? 1 : 0
-
   name_prefix  = "${local.name_prefix}-"
   machine_type = var.gcp_machine_type
 
@@ -122,7 +118,7 @@ resource "google_compute_instance_template" "default" {
   }
 
   network_interface {
-    subnetwork = var.enable_multi_cloud ? module.gcp_vpc[0].subnets_names[0] : ""
+    subnetwork = module.gcp_vpc.subnets_names[0]
   }
 
   lifecycle {
@@ -131,17 +127,17 @@ resource "google_compute_instance_template" "default" {
 }
 
 module "gcp_compute" {
-  source  = "terraform-google-modules/vm/google//modules/compute_instance"
-  version = ">= 14.3.1"
+  source     = "terraform-google-modules/vm/google//modules/compute_instance"
+  version    = ">= 14.3.1"
   project_id = var.gcp_project_id
 
-  count = var.enable_multi_cloud ? var.gcp_instance_count : 0
+  count = var.gcp_instance_count
 
   region            = var.gcp_region
   zone              = "${var.gcp_region}-a"
-  subnetwork        = var.enable_multi_cloud ? module.gcp_vpc[0].subnets_names[0] : ""
+  subnetwork        = module.gcp_vpc.subnets_names[0]
   hostname          = "${local.name_prefix}-${count.index}"
-  instance_template = google_compute_instance_template.default[0].self_link
+  instance_template = google_compute_instance_template.default.self_link
 
   deletion_protection = false
 }

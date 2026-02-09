@@ -7,11 +7,11 @@ output "aws_instance_ids" {
 }
 
 output "gcp_vpc_name" {
-  value = var.enable_multi_cloud ? module.gcp_vpc[0].network_name : null
+  value = module.gcp_vpc.network_name
 }
 
 output "gcp_instance_names" {
-  value = var.enable_multi_cloud ? [for instance in module.gcp_compute : instance.instances_details[0].name] : []
+  value = [for instance in module.gcp_compute : instance.instances_details[0].name]
 }
 
 output "environment" {

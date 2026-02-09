@@ -37,8 +37,3 @@ variable "gcp_instance_count" {
   type    = number
   default = 2
 }
-
-variable "enable_multi_cloud" {
-  type    = bool
-  default = false
-}

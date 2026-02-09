@@ -28,7 +28,7 @@ locals {
   workspaces = {
     dev = {
       name              = "acme-dev"
-      description       = "Development environment (AWS only)"
+      description       = "Development environment (AWS + GCP)"
       auto_apply        = true
       terraform_version = "1.14.4"
       working_directory = ""
@@ -36,7 +36,9 @@ locals {
       aws_region        = "us-west-1"
       aws_instance_count = 2
       aws_instance_type = "t3.micro"
-      enable_multi_cloud = false
+      gcp_region        = "us-central1"
+      gcp_instance_count = 1
+      gcp_machine_type  = "e2-micro"
     }
 
     staging = {
@@ -49,7 +51,6 @@ locals {
       aws_region        = "us-west-2"
       aws_instance_count = 3
       aws_instance_type = "t3.micro"
-      enable_multi_cloud = true
       gcp_region        = "us-central1"
       gcp_instance_count = 2
       gcp_machine_type  = "e2-small"
@@ -65,10 +66,9 @@ locals {
       aws_region        = "us-west-2"
       aws_instance_count = 4
       aws_instance_type = "t3.micro"
-      enable_multi_cloud = true
       gcp_region        = "us-central1"
       gcp_instance_count = 3
-      gcp_machine_type  = "e2-medium"
+      gcp_machine_type  = "e2-small"
     }
   }
 }
@@ -135,20 +135,9 @@ resource "tfe_variable" "aws_instance_count" {
   description  = "Number of AWS instances"
 }
 
-resource "tfe_variable" "enable_multi_cloud" {
-  for_each = local.workspaces
-
-  workspace_id = tfe_workspace.workspaces[each.key].id
-  key          = "enable_multi_cloud"
-  value        = tostring(each.value.enable_multi_cloud)
-  category     = "terraform"
-  description  = "Enable multi-cloud (GCP)"
-  hcl          = true
-}
-
-# GCP variables (only for staging and prod)
+# GCP variables (all workspaces)
 resource "tfe_variable" "gcp_region" {
-  for_each = { for k, v in local.workspaces : k => v if v.enable_multi_cloud }
+  for_each = local.workspaces
 
   workspace_id = tfe_workspace.workspaces[each.key].id
   key          = "gcp_region"
@@ -158,7 +147,7 @@ resource "tfe_variable" "gcp_region" {
 }
 
 resource "tfe_variable" "gcp_instance_count" {
-  for_each = { for k, v in local.workspaces : k => v if v.enable_multi_cloud }
+  for_each = local.workspaces
 
   workspace_id = tfe_workspace.workspaces[each.key].id
   key          = "gcp_instance_count"
@@ -168,7 +157,7 @@ resource "tfe_variable" "gcp_instance_count" {
 }
 
 resource "tfe_variable" "gcp_machine_type" {
-  for_each = { for k, v in local.workspaces : k => v if v.enable_multi_cloud }
+  for_each = local.workspaces
 
   workspace_id = tfe_workspace.workspaces[each.key].id
   key          = "gcp_machine_type"
@@ -177,9 +166,8 @@ resource "tfe_variable" "gcp_machine_type" {
   description  = "GCP machine type"
 }
 
-# Placeholder for GCP project ID (set via UI or credential script)
 resource "tfe_variable" "gcp_project_id" {
-  for_each = { for k, v in local.workspaces : k => v if v.enable_multi_cloud }
+  for_each = local.workspaces
 
   workspace_id = tfe_workspace.workspaces[each.key].id
   key          = "gcp_project_id"
