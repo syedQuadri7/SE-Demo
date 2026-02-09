@@ -75,30 +75,6 @@ module "aws_vpc" {
   tags = local.common_tags
 }
 
-resource "aws_security_group" "main" {
-  name        = "${local.name_prefix}-sg"
-  description = "Security group for ${var.environment} environment"
-  vpc_id      = module.aws_vpc.vpc_id
-
-  ingress {
-    description = "SSH access"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    description = "Allow all outbound"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = local.common_tags
-}
-
 module "aws_compute" {
   source  = "terraform-aws-modules/ec2-instance/aws"
   version = ">= 6.2.0"
@@ -107,10 +83,12 @@ module "aws_compute" {
 
   name = "${local.name_prefix}-${each.key}"
 
-  instance_type          = var.aws_instance_type
-  ami                    = data.aws_ami.amazon_linux_2023.id
-  vpc_security_group_ids = [aws_security_group.main.id]
-  subnet_id              = module.aws_vpc.public_subnets[each.key % length(module.aws_vpc.public_subnets)]
+  instance_type = var.aws_instance_type
+  ami           = data.aws_ami.amazon_linux_2023.id
+  subnet_id     = module.aws_vpc.public_subnets[each.key % length(module.aws_vpc.public_subnets)]
+
+  # Use VPC's default security group
+  create_security_group = false
 
   tags = local.common_tags
 }
