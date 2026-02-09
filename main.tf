@@ -3,7 +3,6 @@ terraform {
     organization = "syed-se-demo"
 
     workspaces {
-      # Branch-based workspaces: dev, staging, prod
       tags = ["acme"]
     }
   }
@@ -87,8 +86,7 @@ module "aws_compute" {
   ami                    = data.aws_ami.amazon_linux_2023.id
   subnet_id              = module.aws_vpc.public_subnets[each.key % length(module.aws_vpc.public_subnets)]
   vpc_security_group_ids = [module.aws_vpc.default_security_group_id]
-
-  create_security_group = false
+  create_security_group  = false
 
   tags = local.common_tags
 }
@@ -127,36 +125,22 @@ module "gcp_vpc" {
   }]
 }
 
-resource "google_compute_instance_template" "default" {
-  name_prefix  = "${local.name_prefix}-"
-  machine_type = var.gcp_machine_type
+resource "google_compute_instance" "main" {
+  count = var.gcp_instance_count
 
-  disk {
-    source_image = "debian-cloud/debian-12"
-    auto_delete  = true
+  name         = "${local.name_prefix}-${count.index}"
+  machine_type = var.gcp_machine_type
+  zone         = "${var.gcp_region}-a"
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-12"
+    }
   }
 
   network_interface {
     subnetwork = module.gcp_vpc.subnets_names[0]
   }
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
-module "gcp_compute" {
-  source     = "terraform-google-modules/vm/google//modules/compute_instance"
-  version    = ">= 14.3.1"
-  project_id = var.gcp_project_id
-
-  count = var.gcp_instance_count
-
-  region            = var.gcp_region
-  zone              = "${var.gcp_region}-a"
-  subnetwork        = module.gcp_vpc.subnets_names[0]
-  hostname          = "${local.name_prefix}-${count.index}"
-  instance_template = google_compute_instance_template.default.self_link
 
   deletion_protection = false
 }
