@@ -83,11 +83,11 @@ module "aws_compute" {
 
   name = "${local.name_prefix}-${each.key}"
 
-  instance_type = var.aws_instance_type
-  ami           = data.aws_ami.amazon_linux_2023.id
-  subnet_id     = module.aws_vpc.public_subnets[each.key % length(module.aws_vpc.public_subnets)]
+  instance_type          = var.aws_instance_type
+  ami                    = data.aws_ami.amazon_linux_2023.id
+  subnet_id              = module.aws_vpc.public_subnets[each.key % length(module.aws_vpc.public_subnets)]
+  vpc_security_group_ids = [module.aws_vpc.default_security_group_id]
 
-  # Use VPC's default security group
   create_security_group = false
 
   tags = local.common_tags
