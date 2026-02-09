@@ -11,7 +11,8 @@ output "gcp_vpc_name" {
 }
 
 output "gcp_instance_names" {
-  value = [for instance in module.gcp_compute : instance.instances_details[0].name]
+  value     = [for instance in module.gcp_compute : instance.instances_details[0].name]
+  sensitive = true
 }
 
 output "environment" {

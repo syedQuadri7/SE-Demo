@@ -37,3 +37,9 @@ variable "gcp_instance_count" {
   type    = number
   default = 1
 }
+
+variable "GOOGLE_CREDENTIALS" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
