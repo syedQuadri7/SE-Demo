@@ -10,12 +10,12 @@ variable "aws_region" {
 
 variable "aws_instance_type" {
   type    = string
-  default = "t3.small"
+  default = "t3.micro"
 }
 
 variable "aws_instance_count" {
   type    = number
-  default = 2
+  default = 1
 }
 
 variable "gcp_project_id" {
