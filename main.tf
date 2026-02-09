@@ -3,10 +3,7 @@ terraform {
     organization = "syed-se-demo"
 
     workspaces {
-      # This configuration supports multiple workspaces:
-      # - acme-dev: Development environment
-      # - acme-staging: Staging environment
-      # - acme-prod: Production environment (includes GCP multi-cloud)
+      # Branch-based workspaces: dev, staging, prod
       tags = ["acme"]
     }
   }
@@ -23,6 +20,11 @@ terraform {
       source  = "hashicorp/google"
       version = ">= 7.18.0"
     }
+
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = ">= 7.18.0"
+    }
   }
 }
 
@@ -33,6 +35,11 @@ provider "aws" {
 
 # GCP Provider Configuration
 provider "google" {
+  project = var.gcp_project_id
+  region  = var.gcp_region
+}
+
+provider "google-beta" {
   project = var.gcp_project_id
   region  = var.gcp_region
 }
@@ -53,11 +60,40 @@ locals {
 module "aws_vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = ">= 6.6.0"
+
+  name = "${local.name_prefix}-vpc"
+  cidr = "10.0.0.0/16"
+
+  azs            = ["${var.aws_region}a", "${var.aws_region}b"]
+  public_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
+
+  enable_dns_hostnames = true
+  enable_dns_support   = true
+
+  tags = local.common_tags
 }
 
 module "aws_security_group" {
   source  = "terraform-aws-modules/security-group/aws"
   version = ">= 5.0.0"
+
+  name        = "${local.name_prefix}-sg"
+  description = "Security group for ${var.environment} environment"
+  vpc_id      = module.aws_vpc.vpc_id
+
+  ingress_with_cidr_blocks = [
+    {
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      cidr_blocks = "0.0.0.0/0"
+      description = "SSH access"
+    }
+  ]
+
+  egress_rules = ["all-all"]
+
+  tags = local.common_tags
 }
 
 module "aws_compute" {
@@ -71,7 +107,9 @@ module "aws_compute" {
   instance_type          = var.aws_instance_type
   ami                    = data.aws_ami.amazon_linux_2023.id
   vpc_security_group_ids = [module.aws_security_group.security_group_id]
-  subnet_id              = module.aws_vpc.private_subnets[each.key % length(module.aws_vpc.private_subnets)]
+  subnet_id              = module.aws_vpc.public_subnets[each.key % length(module.aws_vpc.public_subnets)]
+
+  tags = local.common_tags
 }
 
 # Data source: Latest Amazon Linux 2023 AMI
