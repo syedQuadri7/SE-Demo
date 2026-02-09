@@ -1,24 +1,13 @@
-# ACME Corp - HCP Terraform Demo
-# Main configuration file demonstrating multi-cloud infrastructure standardization
-
-# This demo shows how HCP Terraform enables ACME Corp to:
-# - Standardize provisioning across multiple business units (AWS + GCP)
-# - Collaborate without state file conflicts
-# - Enforce policies and cost controls
-# - Achieve full visibility and auditability
-
 terraform {
-  # HCP Terraform configuration
-  # Workspaces will be connected via VCS-driven workflow in HCP Terraform UI
   cloud {
-    organization = "ACME-Corp"  # Replace with your actual organization name
+    organization = "syed-se-demo"
 
     workspaces {
       # This configuration supports multiple workspaces:
       # - acme-dev: Development environment
       # - acme-staging: Staging environment
       # - acme-prod: Production environment (includes GCP multi-cloud)
-      tags = ["acme", "demo", "multi-cloud", "aws", "gcp"]
+      tags = ["acme"]
     }
   }
 
@@ -42,13 +31,10 @@ provider "aws" {
   region = var.aws_region
 }
 
-# Google Cloud Provider Configuration (for multi-cloud demo)
+# GCP Provider Configuration
 provider "google" {
   project = var.gcp_project_id
   region  = var.gcp_region
-
-  # Credentials can be set via environment variable GOOGLE_CREDENTIALS
-  # or workspace variable in HCP Terraform
 }
 
 locals {
@@ -61,8 +47,7 @@ locals {
 }
 
 #############################################################################
-# AWS Infrastructure using Official Terraform Registry Modules
-# Business Value: Leverage community best practices for AWS
+# AWS Infrastructure
 #############################################################################
 
 module "aws_vpc" {
@@ -106,12 +91,8 @@ data "aws_ami" "amazon_linux_2023" {
 }
 
 #############################################################################
-# GCP Infrastructure using Official Terraform Registry Modules
-# Business Value: Same workflow across AWS and GCP - true multi-cloud
+# GCP Infrastructure
 #############################################################################
-
-# Only create GCP resources if multi-cloud is enabled
-# Typically enabled for staging and production environments
 
 module "gcp_vpc" {
   source  = "terraform-google-modules/network/google"
