@@ -15,7 +15,7 @@ variable "aws_instance_type" {
 
 variable "aws_instance_count" {
   type    = number
-  default = 2
+  default = 1
 }
 
 variable "gcp_project_id" {
