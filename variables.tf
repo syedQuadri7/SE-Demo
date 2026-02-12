@@ -10,7 +10,7 @@ variable "aws_region" {
 
 variable "aws_instance_type" {
   type    = string
-  default = "t3.micro"
+  default = "t3.small"
 }
 
 variable "aws_instance_count" {
